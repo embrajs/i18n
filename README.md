@@ -1,15 +1,17 @@
-# [@embra/i18n](https://github.com/embrajs/i18n)
+<div align="center">
 
-<p align="center">
-  <img width="200" src="https://raw.githubusercontent.com/embrajs/i18n/main/assets/logo.svg">
-</p>
+<img width="96" height="96" src="https://raw.githubusercontent.com/embrajs/i18n/main/assets/logo.svg" alt="@embra/i18n">
+
+# @embra/i18n
+
+A lightweight, reactive internationalization library.
 
 [![Docs](https://img.shields.io/badge/Docs-read-%23fdf9f5)](https://embrajs.github.io/i18n)
 [![Build Status](https://github.com/embrajs/i18n/actions/workflows/build.yml/badge.svg)](https://github.com/embrajs/i18n/actions/workflows/build.yml)
 [![npm-version](https://img.shields.io/npm/v/@embra/i18n.svg)](https://www.npmjs.com/package/@embra/i18n)
 [![Coverage Status](https://embrajs.github.io/i18n/coverage-badges/@embra/i18n.svg)](https://embrajs.github.io/i18n/coverage/)
 
-A lightweight, reactive internationalization library.
+</div>
 
 ![export size](https://embrajs.github.io/i18n/assets/export-size.svg)
 
