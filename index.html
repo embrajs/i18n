@@ -62,7 +62,7 @@
         <div class="tsd-panel tsd-typography">
           <div align="center">
             <img
-              width="150"
+              width="128"
               src="https://raw.githubusercontent.com/embrajs/i18n/main/assets/logo.svg"
               alt="@embra/i18n"
             >
@@ -87,6 +87,20 @@
               >
             </p>
           </div>
+          <h2 id="features" class="tsd-anchor-link">
+            Features<a href="#features" aria-label="Permalink" class="tsd-anchor-icon"
+              ><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a
+            >
+          </h2>
+          <ul>
+            <li>Subscribable reactive <code>lang$</code>, <code>t$</code> and <code>locales$</code>.</li>
+            <li>Lightweight and fast <code>t()</code> translation.</li>
+            <li>Nested locale messages.</li>
+            <li>Message formatting and pluralization.</li>
+            <li>Easy dynamic locale loading.</li>
+            <li>Locale namespaces.</li>
+            <li>First-class React support.</li>
+          </ul>
           <p><img src="https://embrajs.github.io/i18n/assets/export-size.svg" alt="export size"></p>
           <h2 id="install" class="tsd-anchor-link">
             Install<a href="#install" aria-label="Permalink" class="tsd-anchor-icon"
@@ -115,20 +129,6 @@
                 bundled at <code>node_modules/@embra/i18n/llms.txt</code>).
               </p>
             </li>
-          </ul>
-          <h2 id="features" class="tsd-anchor-link">
-            Features<a href="#features" aria-label="Permalink" class="tsd-anchor-icon"
-              ><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a
-            >
-          </h2>
-          <ul>
-            <li>Subscribable reactive <code>lang$</code>, <code>t$</code> and <code>locales$</code>.</li>
-            <li>Lightweight and fast <code>t()</code> translation.</li>
-            <li>Nested locale messages.</li>
-            <li>Message formatting and pluralization.</li>
-            <li>Easy dynamic locale loading.</li>
-            <li>Locale namespaces.</li>
-            <li>First-class React support.</li>
           </ul>
           <h2 id="usage" class="tsd-anchor-link">
             Usage<a href="#usage" aria-label="Permalink" class="tsd-anchor-icon"
@@ -419,6 +419,9 @@ const t = getT(Astro.params.lang);
               <a href="#embrai18n"><span>@embra/i18n</span></a>
               <ul>
                 <li>
+                  <a href="#features"><span>Features</span></a>
+                </li>
+                <li>
                   <a href="#install"><span>Install</span></a>
                 </li>
                 <li>
@@ -429,9 +432,6 @@ const t = getT(Astro.params.lang);
                       >
                     </li>
                   </ul>
-                </li>
-                <li>
-                  <a href="#features"><span>Features</span></a>
                 </li>
                 <li>
                   <a href="#usage"><span>Usage</span></a>
