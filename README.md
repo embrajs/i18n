@@ -1,6 +1,6 @@
 <div align="center">
 
-<img width="96" height="96" src="https://raw.githubusercontent.com/embrajs/i18n/main/assets/logo.svg" alt="@embra/i18n">
+<img width="128" src="https://raw.githubusercontent.com/embrajs/i18n/main/assets/logo.svg" alt="@embra/i18n">
 
 # @embra/i18n
 
@@ -12,6 +12,16 @@ A lightweight, reactive internationalization library.
 [![Coverage Status](https://embrajs.github.io/i18n/coverage-badges/@embra/i18n.svg)](https://embrajs.github.io/i18n/coverage/)
 
 </div>
+
+## Features
+
+- Subscribable reactive `lang$`, `t$` and `locales$`.
+- Lightweight and fast `t()` translation.
+- Nested locale messages.
+- Message formatting and pluralization.
+- Easy dynamic locale loading.
+- Locale namespaces.
+- First-class React support.
 
 ![export size](https://embrajs.github.io/i18n/assets/export-size.svg)
 
@@ -30,16 +40,6 @@ npm add @embra/reactivity @embra/i18n
   ```
 
 - Or use the plain-text reference [llms.txt](https://embrajs.github.io/i18n/llms.txt) (also bundled at `node_modules/@embra/i18n/llms.txt`).
-
-## Features
-
-- Subscribable reactive `lang$`, `t$` and `locales$`.
-- Lightweight and fast `t()` translation.
-- Nested locale messages.
-- Message formatting and pluralization.
-- Easy dynamic locale loading.
-- Locale namespaces.
-- First-class React support.
 
 ## Usage
 
