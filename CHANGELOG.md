@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [1.0.0-rc.2](https://github.com/embrajs/i18n/compare/v1.0.0-rc.1...v1.0.0-rc.2) (2026-12-10)
+
+### Features
+
+* **i18n:** add static translators and trans ([60e41ea](https://github.com/embrajs/i18n/commit/60e41ea011d8b04a579125ccf45399d4f6fafd57))
+
 ## [1.0.0-rc.1](https://github.com/embrajs/i18n/compare/v1.0.0-rc.0...v1.0.0-rc.1) (2026-12-07)
 
 ## [1.0.0-rc.0](https://github.com/embrajs/i18n/compare/v0.1.1...v1.0.0-rc.0) (2026-11-25)
