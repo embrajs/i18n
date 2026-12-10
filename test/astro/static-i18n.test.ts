@@ -52,6 +52,7 @@ describe("createStaticI18n", () => {
     expect(getI18n("en")).toBe(getI18n("en"));
     expect(getI18n("en")).not.toBe(getI18n("zh"));
     expect(getT("en")).toBe(getT("en"));
+    expect(getT("zh")).toBe(getT("zh"));
   });
 
   it("should support fallback language", () => {

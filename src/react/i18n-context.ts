@@ -29,7 +29,7 @@ export const I18nProvider: FC<PropsWithChildren<I18nProviderProps>> = ({ i18n, c
     depT
       ? (keyPath: string, args?: TFunctionArgs): string => {
           const result = currentT(keyPath, args);
-          return result === keyPath ? depT(keyPath, args) : result;
+          return result === keyPath && !i18n.hasKey(keyPath) ? depT(keyPath, args) : result;
         }
       : currentT,
   );

@@ -15,13 +15,13 @@ A lightweight, reactive internationalization library.
 
 ## Features
 
-- Subscribable reactive `lang$`, `t$` and `locales$`.
+- Zero-reactive `createTranslator` / `preloadTranslator` & generic `trans()` slot splitter for page-reload apps (e.g. `@embra/dom`).
+- Subscribable reactive `lang$`, `t$` and `locales$` via `I18n` for hot language switching.
 - Lightweight and fast `t()` translation.
 - Nested locale messages.
 - Message formatting and pluralization.
-- Easy dynamic locale loading.
-- Locale namespaces.
-- First-class React support.
+- Easy dynamic locale loading and cascading module namespaces.
+- First-class React and Astro support.
 
 ![export size](https://embrajs.github.io/i18n/assets/export-size.svg)
 
@@ -43,7 +43,70 @@ npm add @embra/reactivity @embra/i18n
 
 ## Usage
 
-Create an I18n instance with static locales:
+`@embra/i18n` supports two workflows depending on how your app switches languages:
+
+- **Static / Page-Reload Mode** (recommended with `@embra/dom`, vanilla DOM, or MPA/SSR): use [`preloadTranslator`](#static-translator) / [`createTranslator`](#static-translator) + [`trans`](#slot-splitting-with-trans) with zero reactive overhead (`I18n` is tree-shaken out).
+- **Reactive Hot-Switch Mode** (recommended with React or in-place language switching): use the [`I18n`](#creating-an-i18n-instance) class and [`@embra/i18n/react`](#react).
+
+### Static Translator
+
+For apps that switch languages by reloading the page, preload only the active language (and optional fallback) into a plain `TFunction`:
+
+```ts
+import { detectLang, preloadTranslator } from "@embra/i18n";
+
+const lang = detectLang(["en", "zh-CN"]) || "en";
+
+// Root shared dictionary
+export const rootT = await preloadTranslator(lang, (l) => import(`./locales/${l}.json`), {
+  fallback: "en",
+});
+
+// Feature module inheriting from rootT (lookup: module[lang] -> module[fallback] -> parent -> keyPath)
+const loginT = await preloadTranslator(lang, (l) => import(`./login/locales/${l}.json`), {
+  fallback: "en",
+  parent: rootT,
+});
+
+loginT("submit");
+```
+
+If locale objects are already loaded in memory, use `createTranslator(locale, fallback?)` directly (`fallback` accepts either a `Locale` object or a parent `TFunction`):
+
+```ts
+import { createTranslator } from "@embra/i18n";
+
+const t = createTranslator({ fruit: "苹果" }, { fruit: "apple", title: "Store" });
+t("fruit"); // "苹果"
+t("title"); // "Store"
+```
+
+### Slot Splitting with `trans`
+
+`trans(message, slots)` splits `"{{slot}}"` placeholders into a mixed array `Array<string | Exclude<T, undefined>>` (omitting empty text slices), ready to pass into native `Element.append(...children)` or UI libraries like `@embra/dom` and React:
+
+```ts
+import { createTranslator, trans } from "@embra/i18n";
+
+const t = createTranslator({
+  author: "CRIMX",
+  fruit: "apple",
+  eat: "{{name}} eats {{fruit}}.",
+});
+
+const name = Object.assign(document.createElement("strong"), { textContent: t("author") });
+const fruit = Object.assign(document.createElement("i"), { textContent: t("fruit") });
+
+const p = document.createElement("p");
+p.append(...trans(t("eat"), { name, fruit }));
+// <p><strong>CRIMX</strong> eats <i>apple</i>.</p>
+```
+
+Missing keys or `undefined` slot values preserve `"{{slot}}"` verbatim. Explicit `null` values (e.g. `{ badge: null }`) are kept in the returned array so renderers that ignore `null` children (such as `@embra/dom` or React) can conditionally hide a slot without leaking `"{{badge}}"`. When pluralization or dynamic `@` modifiers change at runtime, wrap only that call in `derived(count$, (n) => t("apple", { "@": n }))`.
+
+### Creating an `I18n` Instance
+
+Create an `I18n` instance with static locales when switching languages at runtime without reloading:
 
 ```ts
 import { I18n, type Locales } from "@embra/i18n";
@@ -116,7 +179,7 @@ const fruit = i18n.t("stock.fruit"); // apple
 i18n.t("fav_fruit", { fruit }); // I love apple
 ```
 
-Placeholders without a corresponding value are preserved. This allows the remaining placeholders to be processed later, such as by the [`Trans` component](#trans-component):
+Placeholders without a corresponding value are preserved. This allows the remaining placeholders to be processed later, such as by [`trans`](#slot-splitting-with-trans) or the [`Trans` component](#trans-component):
 
 ```ts
 i18n.t("fav_fruit", {}); // I love {{fruit}}

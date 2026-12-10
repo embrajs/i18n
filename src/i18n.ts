@@ -1,8 +1,8 @@
 import { derived, type Owned, type Readable, type Writable, writable } from "@embra/reactivity";
 
 import { type FlatLocale, flattenLocale } from "./flat-locales";
-import type { Locale, LocaleFetcher, LocaleLang, Locales, TFunction, TFunctionArgs } from "./interface";
-import { createTemplateMessageFn, type LocaleTemplateMessageFns } from "./template-message";
+import type { Locale, LocaleFetcher, LocaleLang, Locales, TFunction } from "./interface";
+import { createTranslator } from "./translator";
 
 export interface I18nOptions {
   /** Fetch locale of the specified lang. */
@@ -65,7 +65,7 @@ export class I18n {
   private readonly flatLocale_: Readable<FlatLocale>;
 
   /** @internal */
-  private readonly fallbackLocale_?: Readable<Locale | false>;
+  private readonly fallbackLocale_?: Readable<Locale | undefined>;
 
   /** @internal */
   private switchSeq_ = 0;
@@ -83,12 +83,10 @@ export class I18n {
     this.flatLocale_ = derived(this.locale$, flattenLocale);
 
     this.fallbackLocale_ = fallback
-      ? derived([this.locales$, this.lang$], (locales, lang) => fallback !== lang && locales[fallback])
+      ? derived([this.locales$, this.lang$], (locales, lang) => (fallback !== lang ? locales[fallback] : undefined))
       : undefined;
 
-    this.t$ = derived([this.flatLocale_, this.fallbackLocale_], (flatLocale, fallbackLocale) =>
-      translate.bind(flatLocale, {}, fallbackLocale && translate.bind(flattenLocale(fallbackLocale), {}, "")),
-    );
+    this.t$ = derived([this.locale$, this.fallbackLocale_], createTranslator);
   }
 
   /**
@@ -134,30 +132,4 @@ export class I18n {
     (this.flatLocale_ as Owned<Readable>).dispose();
     (this.fallbackLocale_ as Owned<Readable> | undefined)?.dispose();
   }
-}
-
-function translate(
-  this: FlatLocale,
-  localeFns: LocaleTemplateMessageFns,
-  fallbackT: TFunction | null | "" | false | undefined,
-  key: string,
-  args?: TFunctionArgs,
-): string {
-  let rawKey = key;
-  if (args) {
-    const modifier = args["@"];
-    if (modifier != null) {
-      const modifierKey = `${key}@${modifier}`;
-      if (this[modifierKey] !== undefined) {
-        rawKey = modifierKey;
-      }
-    }
-    if (this[rawKey] !== undefined) {
-      const fn = (localeFns[rawKey] ??= createTemplateMessageFn(this[rawKey]));
-      if (fn) {
-        return fn(args);
-      }
-    }
-  }
-  return this[rawKey] ?? (fallbackT ? fallbackT(key, args) : key);
 }

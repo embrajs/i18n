@@ -29,13 +29,23 @@ export default defineConfig({
       title: 'import { ... } from "@embra/i18n"',
       exports: [
         {
-          title: "{ I18n }",
+          title: "{ I18n } (reactive)",
           code: "export { I18n } from './src'",
           externals: ["@embra/i18n", "@embra/reactivity", "react"],
         },
         {
           title: "{ detectLang }",
           code: "export { detectLang } from './src'",
+          externals: ["@embra/i18n", "@embra/reactivity", "react"],
+        },
+        {
+          title: "{ trans } (vanilla templates)",
+          code: "export { trans } from './src'",
+          externals: ["@embra/i18n", "@embra/reactivity", "react"],
+        },
+        {
+          title: "{ createTranslator, preloadTranslator } (static)",
+          code: "export { createTranslator, preloadTranslator } from './src'",
           externals: ["@embra/i18n", "@embra/reactivity", "react"],
         },
       ],
