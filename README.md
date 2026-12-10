@@ -4,7 +4,7 @@
 
 # @embra/i18n
 
-A lightweight, reactive internationalization library.
+Lightweight reactive and static internationalization for JavaScript, React, and Astro.
 
 [![Docs](https://img.shields.io/badge/Docs-read-%23fdf9f5)](https://embrajs.github.io/i18n)
 [![Build Status](https://github.com/embrajs/i18n/actions/workflows/build.yml/badge.svg)](https://github.com/embrajs/i18n/actions/workflows/build.yml)
@@ -15,21 +15,25 @@ A lightweight, reactive internationalization library.
 
 ## Features
 
-- Zero-reactive `createTranslator` / `preloadTranslator` & generic `trans()` slot splitter for page-reload apps (e.g. `@embra/dom`).
-- Subscribable reactive `lang$`, `t$` and `locales$` via `I18n` for hot language switching.
-- Lightweight and fast `t()` translation.
-- Nested locale messages.
-- Message formatting and pluralization.
-- Easy dynamic locale loading and cascading module namespaces.
-- First-class React and Astro support.
+- **Live or static translation**: Switch languages in place with fine-grained reactive updates, or run purely statically with zero reactive overhead in page-reload and SSR apps.
+- **Plurals and variants without parser bloat**: Support nested JSON dictionaries, placeholders, plural forms, and context variants in under 1 KB, with no runtime grammar parser.
+- **Modular async loading and cascading fallbacks**: Lazy-load locale chunks per feature and fall back automatically across languages and parent dictionaries.
+- **Rich UI slots across Vanilla, React, and Astro**: Embed real DOM nodes or components inside translated sentences, preserving natural word order without unsafe HTML strings.
+- **Editor and AI-agent ready**: Preview and manage translations inline with VS Code [i18n Ally](https://github.com/lokalise/i18n-ally), with a built-in Agent Skill and `llms.txt` for coding agents.
 
 ![export size](https://embrajs.github.io/i18n/assets/export-size.svg)
 
 ## Install
 
-```bash
-npm add @embra/reactivity @embra/i18n
+```sh
+npm add @embra/i18n @embra/reactivity
 ```
+
+| Entry Point         | Purpose                                                                                                   |
+| ------------------- | --------------------------------------------------------------------------------------------------------- |
+| `@embra/i18n`       | Reactive `I18n`, static `createTranslator` / `preloadTranslator`, `trans`, `detectLang`, and locale types |
+| `@embra/i18n/react` | `I18nProvider`, `useTranslate`, `useLang`, `useI18n`, and React `<Trans>`                                 |
+| `@embra/i18n/astro` | `createStaticI18n` and Astro `<Trans>` for static or server-rendered Astro pages                          |
 
 ### For AI Agents
 
@@ -43,70 +47,7 @@ npm add @embra/reactivity @embra/i18n
 
 ## Usage
 
-`@embra/i18n` supports two workflows depending on how your app switches languages:
-
-- **Static / Page-Reload Mode** (recommended with `@embra/dom`, vanilla DOM, or MPA/SSR): use [`preloadTranslator`](#static-translator) / [`createTranslator`](#static-translator) + [`trans`](#slot-splitting-with-trans) with zero reactive overhead (`I18n` is tree-shaken out).
-- **Reactive Hot-Switch Mode** (recommended with React or in-place language switching): use the [`I18n`](#creating-an-i18n-instance) class and [`@embra/i18n/react`](#react).
-
-### Static Translator
-
-For apps that switch languages by reloading the page, preload only the active language (and optional fallback) into a plain `TFunction`:
-
-```ts
-import { detectLang, preloadTranslator } from "@embra/i18n";
-
-const lang = detectLang(["en", "zh-CN"]) || "en";
-
-// Root shared dictionary
-export const rootT = await preloadTranslator(lang, (l) => import(`./locales/${l}.json`), {
-  fallback: "en",
-});
-
-// Feature module inheriting from rootT (lookup: module[lang] -> module[fallback] -> parent -> keyPath)
-const loginT = await preloadTranslator(lang, (l) => import(`./login/locales/${l}.json`), {
-  fallback: "en",
-  parent: rootT,
-});
-
-loginT("submit");
-```
-
-If locale objects are already loaded in memory, use `createTranslator(locale, fallback?)` directly (`fallback` accepts either a `Locale` object or a parent `TFunction`):
-
-```ts
-import { createTranslator } from "@embra/i18n";
-
-const t = createTranslator({ fruit: "苹果" }, { fruit: "apple", title: "Store" });
-t("fruit"); // "苹果"
-t("title"); // "Store"
-```
-
-### Slot Splitting with `trans`
-
-`trans(message, slots)` splits `"{{slot}}"` placeholders into a mixed array `Array<string | Exclude<T, undefined>>` (omitting empty text slices), ready to pass into native `Element.append(...children)` or UI libraries like `@embra/dom` and React:
-
-```ts
-import { createTranslator, trans } from "@embra/i18n";
-
-const t = createTranslator({
-  author: "CRIMX",
-  fruit: "apple",
-  eat: "{{name}} eats {{fruit}}.",
-});
-
-const name = Object.assign(document.createElement("strong"), { textContent: t("author") });
-const fruit = Object.assign(document.createElement("i"), { textContent: t("fruit") });
-
-const p = document.createElement("p");
-p.append(...trans(t("eat"), { name, fruit }));
-// <p><strong>CRIMX</strong> eats <i>apple</i>.</p>
-```
-
-Missing keys or `undefined` slot values preserve `"{{slot}}"` verbatim. Explicit `null` values (e.g. `{ badge: null }`) are kept in the returned array so renderers that ignore `null` children (such as `@embra/dom` or React) can conditionally hide a slot without leaking `"{{badge}}"`. When pluralization or dynamic `@` modifiers change at runtime, wrap only that call in `derived(count$, (n) => t("apple", { "@": n }))`.
-
-### Creating an `I18n` Instance
-
-Create an `I18n` instance with static locales when switching languages at runtime without reloading:
+Create an `I18n` instance with static locales for runtime language switching:
 
 ```ts
 import { I18n, type Locales } from "@embra/i18n";
@@ -120,47 +61,44 @@ const locales: Locales = {
 };
 
 const i18n = new I18n("en", locales);
-i18n.t("stock.fruit"); // apple
+i18n.t("stock.fruit"); // "apple"
 
-// add more locales later
+// Add another locale later
 const zhCN = await import(`./locales/zh-CN.json`);
 i18n.addLocale("zh-CN", zhCN);
 
-// or replace all locales manually
+// Or replace all loaded locales
 const zhTW = await import(`./locales/zh-TW.json`);
 i18n.locales$.set({ "zh-TW": zhTW });
 ```
 
-You can also create an `I18n` instance with preloaded dynamic locales:
+Or preload dynamic locales before creating the `I18n` instance:
 
 ```ts
 import { I18n } from "@embra/i18n";
 
-const i18n = await I18n.preload("en", (lang) => import(`./locales/${lang}.json`));
-// Locale `./locales/en.json` is preloaded
+const i18n = await I18n.preload("en", (lang) => import(`./locales/${lang}.json`), {
+  fallback: "en",
+});
 
-await i18n.switchLang("zh-CN"); // Locale `./locales/zh-CN.json` is loaded
+await i18n.switchLang("zh-CN"); // Fetches `./locales/zh-CN.json` on demand
 ```
 
 ### Detect Language
 
-You can detect language of browser/nodejs via `detectLang`. [BCP 47 tags and sub-tags](https://www.rfc-editor.org/rfc/rfc4647.html#section-3.4) are supported.
+`detectLang` matches browser or Node.js locales against [BCP 47 language tags and sub-tags](https://www.rfc-editor.org/rfc/rfc4647.html#section-3.4):
 
 ```ts
-import { detectLang } from "@embra/i18n";
+import { detectLang, I18n } from "@embra/i18n";
 
-detectLang(); // "en-US"
+detectLang(); // e.g. "en-US"
 
-const i18n = await I18n.preload(
-  // language sub-tag is matched
-  detectLang(["en", "zh-CN"]) || "zh-TW", // "en"
-  (lang) => import(`./locales/${lang}.json`),
-);
+const i18n = await I18n.preload(detectLang(["en", "zh-CN"]) || "zh-TW", (lang) => import(`./locales/${lang}.json`));
 ```
 
 ### Message Formatting
 
-Message keys are surrounded by double curly brackets:
+Placeholders are wrapped in double curly brackets:
 
 ```ts
 import { I18n, type Locales } from "@embra/i18n";
@@ -175,17 +113,17 @@ const locales: Locales = {
 };
 
 const i18n = new I18n("en", locales);
-const fruit = i18n.t("stock.fruit"); // apple
-i18n.t("fav_fruit", { fruit }); // I love apple
+const fruit = i18n.t("stock.fruit"); // "apple"
+i18n.t("fav_fruit", { fruit }); // "I love apple"
 ```
 
-Placeholders without a corresponding value are preserved. This allows the remaining placeholders to be processed later, such as by [`trans`](#slot-splitting-with-trans) or the [`Trans` component](#trans-component):
+Unmatched placeholders remain intact so [`trans`](#trans-function) or [`<Trans>`](#trans-component) can fill them with rich nodes in a second step:
 
 ```ts
-i18n.t("fav_fruit", {}); // I love {{fruit}}
+i18n.t("fav_fruit", {}); // "I love {{fruit}}"
 ```
 
-It also works with array:
+Indexed placeholders also accept arrays:
 
 ```ts
 import { I18n, type Locales } from "@embra/i18n";
@@ -197,90 +135,134 @@ const locales: Locales = {
 };
 
 const i18n = new I18n("en", locales);
-i18n.t("fav_fruit", ["apple", "banana"]); // I love apple and banana
+i18n.t("fav_fruit", ["apple", "banana"]); // "I love apple and banana"
 ```
 
 ### Pluralization
 
-You can easily do pluralization with [Modifier Matching](#modifier-matching).
+Plural forms use [Modifier Matching](#modifier-matching) on the `@` argument:
 
 ```ts
 import { I18n, type Locales } from "@embra/i18n";
 
 const locales: Locales = {
   en: {
-    apple: "{{@}} apples", // fallback
-    "apple@0": "No apple", // matching { "@": 0 } or { "@": "0" }
-    "apple@1": "An apple", // matching { "@": 1 } or { "@": "1" }
+    apple: "{{@}} apples", // base fallback
+    "apple@0": "No apple", // matches { "@": 0 } or { "@": "0" }
+    "apple@1": "An apple", // matches { "@": 1 } or { "@": "1" }
   },
 };
 
 const i18n = new I18n("en", locales);
-i18n.t("apples", { "@": 0 }); // No apple
-i18n.t("apples", { "@": 1 }); // An apple
-i18n.t("apples", { "@": 3 }); // 3 apples
+i18n.t("apple", { "@": 0 }); // "No apple"
+i18n.t("apple", { "@": 1 }); // "An apple"
+i18n.t("apple", { "@": 3 }); // "3 apples"
 ```
 
 ### Modifier Matching
 
-You can use `@` to match different modifiers.
-
-For example:
+Pass `"@"` in `args` to select a variant key before falling back to the base key:
 
 ```ts
 i18n.t("a.b.c", { "@": "d" });
 ```
 
-It will look for `"a.b.c@d"` and fallback to `"a.b.c"` if not found.
-
-See [Pluralization](#pluralization) for more examples.
+This looks up `"a.b.c@d"` first and falls back to `"a.b.c"` when not found. See [Pluralization](#pluralization) for numeric examples.
 
 ### Reactive I18n
 
-`i18n.lang$`, `i18n.t$` and `i18n.locales$` are subscribable values.
+`i18n.lang$`, `i18n.t$`, `i18n.locale$`, and `i18n.locales$` are [`@embra/reactivity`](https://github.com/embrajs/reactivity) observables:
 
-See [@embra/reactivity](https://github.com/embrajs/reactivity) for more details.
-
-```js
+```ts
 i18n.lang$.subscribe(
   (lang) => {
-    // logs lang on changed
+    // Runs on subsequent language changes
     console.log(lang);
   },
   { immediate: false },
 );
 
 i18n.lang$.subscribe((lang) => {
-  // logs lang immediately and on changed
+  // Runs immediately and on every change
   console.log(lang);
 });
 ```
 
+Dispose short-lived `I18n` instances with `i18n.dispose()` when tearing them down.
+
 ### Namespace
 
-I18n instance is cheap to create. You can create multiple instances for different namespaces.
+`I18n` instances are lightweight and can be scoped per feature module:
 
 ```ts
 import { I18n } from "@embra/i18n";
 
-// Module Login
 async function moduleLogin() {
   const i18n = await I18n.preload("en", (lang) => import(`./locales/login/${lang}.json`));
-
   console.log(i18n.t("password"));
 }
 
-// Module About
 async function moduleAbout() {
   const i18n = await I18n.preload("en", (lang) => import(`./locales/about/${lang}.json`));
-
   console.log(i18n.t("author"));
 }
 ```
 
+## Static Translator
+
+For apps that switch languages by reloading the page (or render once on the server), `createTranslator` and `preloadTranslator` return a plain `TFunction` with zero reactive nodes. Bundlers tree-shake `I18n` and `@embra/reactivity` to 0 bytes when unused.
+
+Create a translator synchronously from loaded locale objects:
+
+```ts
+import { createTranslator } from "@embra/i18n";
+
+const t = createTranslator(
+  { fruit: "苹果" },
+  { fruit: "apple", title: "Store" }, // optional fallback locale
+);
+
+t("fruit"); // "苹果"
+t("title"); // "Store"
+```
+
+Or preload the active language (and optional fallback language in parallel) asynchronously:
+
+```ts
+import { detectLang, preloadTranslator } from "@embra/i18n";
+
+const lang = detectLang(["en", "zh-CN"]) || "en";
+
+const t = await preloadTranslator(lang, (l) => import(`./locales/${l}.json`), {
+  fallback: "en",
+});
+
+t("stock.fruit");
+```
+
+### Cascading Translators
+
+Pass an outer `TFunction` via `options.parent` (or as the second argument of `createTranslator`) to chain feature modules onto a shared root dictionary. Keys resolve in order: `module[lang]` -> `module[fallback]` -> `parent` -> `keyPath`.
+
+```ts
+import { preloadTranslator } from "@embra/i18n";
+
+const rootT = await preloadTranslator("zh-CN", (l) => import(`./locales/${l}.json`), {
+  fallback: "en",
+});
+
+const loginT = await preloadTranslator("zh-CN", (l) => import(`./login/locales/${l}.json`), {
+  fallback: "en",
+  parent: rootT,
+});
+
+loginT("login"); // resolved from login module
+loginT("confirm"); // falls back to rootT
+```
+
 ## Hot Module Replacement
 
-To use [Vite HMR](https://vitejs.dev/guide/api-hmr.html) for locales:
+Update `i18n.locales$` inside [Vite HMR](https://vitejs.dev/guide/api-hmr.html) callbacks to hot-reload locale edits in place:
 
 ```ts
 const i18n = await I18n.preload("en", (lang) => import(`./locales/${lang}.json`));
@@ -298,24 +280,19 @@ if (import.meta.hot) {
 
 ## Dynamic Import
 
-Although you can simply use `import()` to dynamically load locales, with bundler API you can do more.
-
-For example with Vite you can use [glob import](https://vitejs.dev/guide/features.html#glob-import) to statically get info of all locales.
-This way allows you to add or remove locales without changing source code.
+With Vite [glob import](https://vitejs.dev/guide/features.html#glob-import), available locale files can be discovered automatically at build time without maintaining a hardcoded language list:
 
 ```ts
-import { I18n, detectLang, type Locale, type LocaleLang } from "@embra/i18n";
+import { detectLang, I18n, type Locale, type LocaleLang } from "@embra/i18n";
 
 export const i18nLoader = (): Promise<I18n> => {
   const localeModules = import.meta.glob<boolean, string, Locale>("./locales/*.json", { import: "default" });
 
   const localeLoaders = Object.keys(localeModules).reduce(
     (loaders, path) => {
-      if (localeModules[path]) {
-        const langMatch = path.match(/\/([^/]+)\.json$/);
-        if (langMatch) {
-          loaders[langMatch[1]] = localeModules[path];
-        }
+      const langMatch = path.match(/\/([^/]+)\.json$/);
+      if (langMatch && localeModules[path]) {
+        loaders[langMatch[1]] = localeModules[path];
       }
       return loaders;
     },
@@ -328,12 +305,64 @@ export const i18nLoader = (): Promise<I18n> => {
 };
 ```
 
+## Vanilla
+
+- Subscribe to `i18n.t$` for live DOM updates on language switch, or call a [static `t()`](#static-translator) directly in page-reload apps.
+- `trans` function to interleave DOM nodes (or custom values) into translation template messages.
+
+```ts
+import { I18n } from "@embra/i18n";
+
+const i18n = new I18n("en", {
+  en: { fruit: "apple" },
+  zh: { fruit: "苹果" },
+});
+
+const el = document.createElement("div");
+const unsubscribe = i18n.t$.subscribe((t) => {
+  el.textContent = t("fruit");
+});
+```
+
+### `trans` Function
+
+`trans(message, slots)` splits `"{{slot}}"` placeholders into `Array<string | Exclude<T, undefined>>` and omits empty text slices so DOM builders do not create empty `Text` nodes:
+
+```ts
+import { createTranslator, trans } from "@embra/i18n";
+
+const t = createTranslator({
+  author: "CRIMX",
+  fruit: "apple",
+  eat: "{{name}} eats {{fruit}}.",
+});
+
+const name = Object.assign(document.createElement("strong"), {
+  textContent: t("author"),
+});
+const fruit = Object.assign(document.createElement("i"), {
+  textContent: t("fruit"),
+});
+fruit.style.color = "red";
+
+const p = document.createElement("p");
+p.append(...trans(t("eat"), { name, fruit }));
+```
+
+↓Outputs:
+
+```html
+<p><strong>CRIMX</strong> eats <i style="color: red;">apple</i>.</p>
+```
+
+Missing keys or `undefined` slot values preserve `"{{slot}}"` verbatim. Passing `null` (such as `{ badge: null }`) keeps `null` in the returned array so renderers that ignore `null` children can hide optional slots instead of rendering `"{{badge}}"`.
+
 ## React
 
 - `<I18nProvider>` to provide `i18n` context for descendant components.
 - `useTranslate` hook to subscribe and get the latest `i18n.t`.
 - `useLang` hook to subscribe and get the latest `i18n.lang`.
-- `useI18n` hook to subscribe and get the latest `i18n` instance.
+- `useI18n` hook to get the nearest `i18n` instance.
 - `<Trans>` component to insert React elements into translation template messages.
 
 ```tsx
@@ -358,7 +387,7 @@ const App = () => {
 
 ### Cascading I18nProvider
 
-You can nest multiple `<I18nProvider>`s to create cascading i18n contexts.
+Nest multiple `<I18nProvider>` components to create cascading namespaces where missing inner keys fall back to outer providers:
 
 ```tsx
 import { I18n } from "@embra/i18n";
@@ -390,11 +419,11 @@ const App = () => {
 
 ### Trans Component
 
-To insert React elements into the translation message:
+Insert React elements into a translated template message with `<Trans>`:
 
 ```tsx
-import { I18n, I18nProvider } from "@embra/i18n";
-import { Trans, useTranslate } from "@embra/i18n/react";
+import { I18n } from "@embra/i18n";
+import { I18nProvider, Trans, useTranslate } from "@embra/i18n/react";
 
 const locales = {
   en: {
@@ -432,11 +461,15 @@ const App = () => {
 
 ```tsx
 <>
-  <strong data-t-slot="name">CRIMX</strong> eats <i style={{ color: "red" }} data-t-slot="fruit">apple</i>.
-<>
+  <strong data-t-slot="name">CRIMX</strong> eats{" "}
+  <i style={{ color: "red" }} data-t-slot="fruit">
+    apple
+  </i>
+  .
+</>;
 ```
 
-`data-t-slot` can be ignored if there is only one placeholder.
+`data-t-slot` can be omitted when there is only one placeholder:
 
 ```tsx
 <Trans message="a{{b}}c">
@@ -519,4 +552,4 @@ The default slot can be used when there is only one placeholder:
 
 ## VSCode Extension
 
-`@embra/i18n` is compatible with [i18n Ally](https://github.com/lokalise/i18n-ally), a popular VSCode extension for i18n. You can use it to manage your locale files.
+`@embra/i18n` is compatible with [i18n Ally](https://github.com/lokalise/i18n-ally) for inline translation previews and locale management in VS Code.

@@ -1,7 +1,7 @@
 ---
 
 name: embra-i18n
-description: Internationalization with @embra/i18n (zero-reactive static translators + trans slot splitting, reactive I18n signals, React, and Astro). Use when working in files that import @embra/i18n or when implementing localization, dynamic locale loading, pluralization, or translated UI in @embra/dom, TypeScript, React, or Astro.
+description: Internationalization with @embra/i18n (reactive I18n signals, zero-reactive static translators, vanilla trans slot splitting, React, and Astro). Use when working in files that import @embra/i18n or when implementing localization, dynamic locale loading, pluralization, or translated UI in TypeScript, DOM, React, or Astro.
 ---
 
 # @embra/i18n
@@ -14,50 +14,16 @@ For exact TypeScript signatures and JSDoc, read `node_modules/@embra/i18n/dist/{
 
 | Entry Point         | Purpose                                                                                                   |
 | ------------------- | --------------------------------------------------------------------------------------------------------- |
-| `@embra/i18n`       | Static `createTranslator` / `preloadTranslator`, `trans`, `detectLang`, reactive `I18n`, and locale types |
+| `@embra/i18n`       | Reactive `I18n`, static `createTranslator` / `preloadTranslator`, `trans`, `detectLang`, and locale types |
 | `@embra/i18n/react` | `I18nProvider`, `useTranslate`, `useLang`, `useI18n`, React `<Trans>`                                     |
 | `@embra/i18n/astro` | `createStaticI18n` and Astro `<Trans>` for static/server-rendered Astro HTML                              |
 
 Choose between the two translation modes upfront:
 
-- **Page-reload language switching (recommended with `@embra/dom`, vanilla DOM, MPA/SSR)**: use `detectLang` + `preloadTranslator` (or `createTranslator`), call static `t()` directly when building DOM, and split rich slot messages with `trans(t(...), slots)`. Only wrap `t()` in `derived(...)` when `@` modifiers or runtime interpolation arguments change dynamically. Unused `I18n` code is tree-shaken away.
-- **Runtime hot language switching (React, etc.)**: use the reactive `I18n` class (`lang$`, `t$`, `locales$`, `switchLang`) and `@embra/i18n/react`.
+- **Static / Page-reload mode (vanilla DOM, `@embra/dom`, MPA/SSR)**: use `detectLang` + `preloadTranslator` (or `createTranslator`) for a zero-reactive `TFunction`. Wrap `t()` in `derived(...)` only when `@` modifiers or runtime interpolation arguments change dynamically. Unused `I18n` code is tree-shaken away.
+- **Reactive hot-switch mode (React, or runtime language switching without reload)**: use `I18n` (`lang$`, `t$`, `locales$`, `switchLang`) and `@embra/i18n/react`.
 
-## 2. Static Translator & `trans` (Page-Reload Mode)
-
-- `createTranslator(locale, fallback?)` builds a zero-reactive `TFunction` from a loaded `Locale` (`fallback` accepts a `Locale` object or a parent `TFunction`).
-- `preloadTranslator(lang, fetcher, options?)` loads `lang` (and `options.fallback` in parallel when different from `lang`) and chains `options.parent`.
-- **Lookup chain**: `current module lang` -> `current module fallback` -> `options.parent` (e.g. root shared `TFunction`) -> `keyPath`.
-- `trans(message, slots)` splits `"{{slot}}"` placeholders into `Array<string | Exclude<T, undefined>>`, omitting empty text slices so DOM builders create no empty `Text("")` nodes.
-  - `slots` must be a named dictionary `{ readonly [key: string]: T }` (checked via `Object.hasOwn`).
-  - Missing keys or `undefined` values preserve `"{{slot}}"`; pass `{ badge: null }` to conditionally hide a slot.
-
-```ts
-import { detectLang, preloadTranslator, trans } from "@embra/i18n";
-
-const lang = detectLang(["en", "zh-CN"]) || "en";
-
-// Root shared dictionary
-export const rootT = await preloadTranslator(lang, (l) => import(`./locales/${l}.json`), {
-  fallback: "en",
-});
-
-// Feature module inheriting from rootT
-const t = await preloadTranslator(lang, (l) => import(`./login/locales/${l}.json`), {
-  fallback: "en",
-  parent: rootT,
-});
-
-const termsLink = Object.assign(document.createElement("a"), {
-  href: "/terms",
-  textContent: t("terms"),
-});
-
-// Returns Array<string | HTMLAnchorElement | null> (plugs into Element.append, @embra/dom `view((h) => h("p", ...))`, or React)
-const children = trans(t("agreement"), { terms: termsLink, badge: null });
-```
-
-## 3. Reactive `I18n` (Hot-Switch Mode)
+## 2. Reactive `I18n` (Hot-Switch Mode)
 
 - Locale keys can be nested objects and are flattened to dot-separated paths (e.g. `stock.fruit`).
 - Template placeholders use `{{name}}` (object args) or `{{0}}` (array args). Missing placeholders are preserved verbatim so `trans` or `<Trans>` can fill them later.
@@ -91,7 +57,52 @@ const preloaded = await I18n.preload(detectLang(["en", "zh-CN"]) || "en", (lang)
 await preloaded.switchLang("zh-CN");
 ```
 
-## 4. React (`@embra/i18n/react`)
+## 3. Static Translator (Page-Reload Mode)
+
+- `createTranslator(locale, fallback?)` builds a zero-reactive `TFunction` from a loaded `Locale` (`fallback` accepts a `Locale` object or a parent `TFunction`).
+- `preloadTranslator(lang, fetcher, options?)` loads `lang` (and `options.fallback` in parallel when different from `lang`) and chains `options.parent`.
+- **Lookup chain**: `current module lang` -> `current module fallback` -> `options.parent` (e.g. root shared `TFunction`) -> `keyPath`.
+
+```ts
+import { detectLang, preloadTranslator } from "@embra/i18n";
+
+const lang = detectLang(["en", "zh-CN"]) || "en";
+
+// Root shared dictionary
+export const rootT = await preloadTranslator(lang, (l) => import(`./locales/${l}.json`), {
+  fallback: "en",
+});
+
+// Feature module inheriting from rootT
+const t = await preloadTranslator(lang, (l) => import(`./login/locales/${l}.json`), {
+  fallback: "en",
+  parent: rootT,
+});
+```
+
+## 4. Vanilla Templates (`trans`)
+
+- `trans(message, slots)` splits `"{{slot}}"` placeholders into `Array<string | Exclude<T, undefined>>`, omitting empty text slices so DOM builders create no empty `Text("")` nodes. Works with both static `t()` and reactive `i18n.t$`.
+- `slots` must be a named dictionary `{ readonly [key: string]: T }` (checked via `Object.hasOwn`).
+- Missing keys or `undefined` values preserve `"{{slot}}"`; pass `{ badge: null }` to keep `null` in the output array for renderers that ignore `null` children.
+
+```ts
+import { createTranslator, trans } from "@embra/i18n";
+
+const t = createTranslator({
+  author: "CRIMX",
+  fruit: "apple",
+  eat: "{{name}} eats {{fruit}}.",
+});
+
+const name = Object.assign(document.createElement("strong"), { textContent: t("author") });
+const fruit = Object.assign(document.createElement("i"), { textContent: t("fruit") });
+
+const p = document.createElement("p");
+p.append(...trans(t("eat"), { name, fruit }));
+```
+
+## 5. React (`@embra/i18n/react`)
 
 - Wrap components with `<I18nProvider i18n={i18n}>`. Nest multiple `<I18nProvider>` components for cascading fallback (inner misses fall back to outer providers).
 - Use `useTranslate(optional?)`, `useLang(optional?)`, and `useI18n(optional?)` inside React components so UI re-renders when language or locales change. Pass `optional = true` to return `undefined` instead of throwing when outside a provider.
@@ -116,7 +127,7 @@ function Message() {
 </I18nProvider>;
 ```
 
-## 5. Astro (`@embra/i18n/astro`)
+## 6. Astro (`@embra/i18n/astro`)
 
 - Use `createStaticI18n({ locales, fallback })` in Astro frontmatter (`fallback` is required and acts as both the default language and missing-key fallback).
 - `getT(lang?)` returns a cached static `TFunction` per language without allocating reactive state; `getI18n(lang?)` returns an isolated `StaticI18n` helper per language.
@@ -137,7 +148,7 @@ const t = getT(Astro.params.lang);
 </Trans>
 ```
 
-## 6. Design Contracts
+## 7. Design Contracts
 
 - **Missing keys**: `t(keyPath)` checks the active locale, then `fallback` (if configured), then `parent` (in static translators or cascading `<I18nProvider>`), and returns `keyPath` if none exists. Empty string `""` and translations identical to `keyPath` (e.g. `"OK": "OK"`) count as valid hits and do not fall back.
 - **Unresolved slots**: missing or `undefined` placeholders in `trans`, React `<Trans>`, and Astro `<Trans>` render back as `{{name}}`. In `trans`, repeated placeholders reuse the same slot value reference (note live DOM `Node` instances only have a single parent in the DOM tree).
