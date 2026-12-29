@@ -75,7 +75,6 @@
     "@astrojs/check": "^0.9.12",
     "@biomejs/biome": "^2.6.11",
     "@embra/esbuild-plugin-prune-branches": "^0.1.0",
-    "@embra/reactivity": "^1.0.0-rc.7",
     "@hyrious/dts": "^0.3.9",
     "@testing-library/react": "^16.3.3",
     "@types/node": "^26.6.12",
@@ -85,6 +84,7 @@
     "@wopjs/gzip-size": "^0.1.5",
     "astro": "^7.5.2",
     "commit-and-tag-version": "^13.6.1",
+    "embra": "^0.1.0-rc.4",
     "esbuild": "^0.28.2",
     "export-size-svg": "^0.1.1",
     "jsdom": "^31.3.0",
@@ -95,9 +95,9 @@
     "vitest": "^5.1.0"
   },
   "peerDependencies": {
-    "@embra/reactivity": "^1.0.0-rc.7",
     "@types/react": ">=18.0.0",
     "astro": ">=4.0.0",
+    "embra": "^0.1.0-rc.3",
     "react": ">=18.0.0"
   },
   "peerDependenciesMeta": {

@@ -1,4 +1,4 @@
-import type { Readable } from "@embra/reactivity";
+import type { Readable } from "embra";
 
 export type LocaleLang = string;
 

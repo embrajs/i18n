@@ -1,6 +1,6 @@
 import type { I18n, LocaleLang, TFunction, TFunctionArgs } from "@embra/i18n";
-import type { Readable } from "@embra/reactivity";
-import { useDerived, useValue } from "@embra/reactivity/react";
+import type { Readable } from "embra";
+import { useDerived, useValue } from "embra/react";
 import { createContext, createElement, type FC, type PropsWithChildren, useContext, useMemo } from "react";
 
 interface Ctx {

@@ -26,7 +26,7 @@ Lightweight reactive and static internationalization for JavaScript, React, and 
 ## Install
 
 ```sh
-npm add @embra/i18n @embra/reactivity
+npm add @embra/i18n embra
 ```
 
 | Entry Point         | Purpose                                                                                                   |
@@ -171,7 +171,7 @@ This looks up `"a.b.c@d"` first and falls back to `"a.b.c"` when not found. See 
 
 ### Reactive I18n
 
-`i18n.lang$`, `i18n.t$`, `i18n.locale$`, and `i18n.locales$` are [`@embra/reactivity`](https://github.com/embrajs/reactivity) observables:
+`i18n.lang$`, `i18n.t$`, `i18n.locale$`, and `i18n.locales$` are [`embra`](https://github.com/embrajs/embra) observables:
 
 ```ts
 i18n.lang$.subscribe(
@@ -210,7 +210,7 @@ async function moduleAbout() {
 
 ## Static Translator
 
-For apps that switch languages by reloading the page (or render once on the server), `createTranslator` and `preloadTranslator` return a plain `TFunction` with zero reactive nodes. Bundlers tree-shake `I18n` and `@embra/reactivity` to 0 bytes when unused.
+For apps that switch languages by reloading the page (or render once on the server), `createTranslator` and `preloadTranslator` return a plain `TFunction` with zero reactive nodes. Bundlers tree-shake `I18n` and `embra` to 0 bytes when unused.
 
 Create a translator synchronously from loaded locale objects:
 

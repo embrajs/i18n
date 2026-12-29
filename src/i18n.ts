@@ -1,4 +1,4 @@
-import { derived, type Owned, type Readable, type Writable, writable } from "@embra/reactivity";
+import { derived, type Owned, type Readable, type Writable, writable } from "embra";
 
 import { type FlatLocale, flattenLocale } from "./flat-locales";
 import type { Locale, LocaleFetcher, LocaleLang, Locales, TFunction } from "./interface";

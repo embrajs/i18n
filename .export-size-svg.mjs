@@ -31,22 +31,22 @@ export default defineConfig({
         {
           title: "{ I18n } (reactive)",
           code: "export { I18n } from './src'",
-          externals: ["@embra/i18n", "@embra/reactivity", "react"],
+          externals: ["@embra/i18n", "embra", "react"],
         },
         {
           title: "{ detectLang }",
           code: "export { detectLang } from './src'",
-          externals: ["@embra/i18n", "@embra/reactivity", "react"],
+          externals: ["@embra/i18n", "embra", "react"],
         },
         {
           title: "{ trans } (vanilla templates)",
           code: "export { trans } from './src'",
-          externals: ["@embra/i18n", "@embra/reactivity", "react"],
+          externals: ["@embra/i18n", "embra", "react"],
         },
         {
           title: "{ createTranslator, preloadTranslator } (static)",
           code: "export { createTranslator, preloadTranslator } from './src'",
-          externals: ["@embra/i18n", "@embra/reactivity", "react"],
+          externals: ["@embra/i18n", "embra", "react"],
         },
       ],
     },
@@ -56,7 +56,7 @@ export default defineConfig({
         {
           title: "{ I18nProvider, useTranslate, useLang, useI18n, Trans }",
           code: "export { I18nProvider, useTranslate, useLang, useI18n, Trans } from './src/react'",
-          externals: ["@embra/i18n", "@embra/reactivity", "react"],
+          externals: ["@embra/i18n", "embra", "react"],
         },
       ],
     },

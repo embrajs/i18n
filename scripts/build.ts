@@ -78,13 +78,13 @@ assert(reactDevBundle.startsWith(jsBanner), "Missing agent banner in react.dev.m
 assert(!/process\.env|__DEV__/.test(prodBundle), "Dev token leaked into index.mjs");
 assert(!/process\.env|__DEV__/.test(devBundle), "Unresolved env token leaked into index.dev.mjs");
 assert(
-  reactProdBundle.includes('"@embra/reactivity/react"') && reactProdBundle.includes('"react"'),
-  "react.mjs must externally import @embra/reactivity/react and react",
+  reactProdBundle.includes('"embra/react"') && reactProdBundle.includes('"react"'),
+  "react.mjs must externally import embra/react and react",
 );
 assert(!/process\.env|__DEV__/.test(reactProdBundle), "Dev token leaked into react.mjs");
 assert(
-  reactDevBundle.includes('"@embra/reactivity/react"') && reactDevBundle.includes('"react"'),
-  "react.dev.mjs must externally import @embra/reactivity/react and react",
+  reactDevBundle.includes('"embra/react"') && reactDevBundle.includes('"react"'),
+  "react.dev.mjs must externally import embra/react and react",
 );
 assert(!/process\.env|__DEV__/.test(reactDevBundle), "Unresolved env token leaked into react.dev.mjs");
 

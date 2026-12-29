@@ -20,7 +20,7 @@ For exact TypeScript signatures and JSDoc, read `node_modules/@embra/i18n/dist/{
 
 Choose between the two translation modes upfront:
 
-- **Static / Page-reload mode (vanilla DOM, `@embra/dom`, MPA/SSR)**: use `detectLang` + `preloadTranslator` (or `createTranslator`) for a zero-reactive `TFunction`. Wrap `t()` in `derived(...)` only when `@` modifiers or runtime interpolation arguments change dynamically. Unused `I18n` code is tree-shaken away.
+- **Static / Page-reload mode (vanilla DOM, `embra/dom`, MPA/SSR)**: use `detectLang` + `preloadTranslator` (or `createTranslator`) for a zero-reactive `TFunction`. Wrap `t()` in `derived(...)` only when `@` modifiers or runtime interpolation arguments change dynamically. Unused `I18n` code is tree-shaken away.
 - **Reactive hot-switch mode (React, or runtime language switching without reload)**: use `I18n` (`lang$`, `t$`, `locales$`, `switchLang`) and `@embra/i18n/react`.
 
 ## 2. Reactive `I18n` (Hot-Switch Mode)
@@ -28,7 +28,7 @@ Choose between the two translation modes upfront:
 - Locale keys can be nested objects and are flattened to dot-separated paths (e.g. `stock.fruit`).
 - Template placeholders use `{{name}}` (object args) or `{{0}}` (array args). Missing placeholders are preserved verbatim so `trans` or `<Trans>` can fill them later.
 - Pluralization and variants use `@` modifier keys (e.g. `apple@0`, `apple@1`), matched via `{ "@": count }` and falling back to the base key (`apple`).
-- `i18n.lang$`, `i18n.t$`, `i18n.locales$`, and `i18n.locale$` are `@embra/reactivity` observables (use `.subscribe(fn, { immediate: false })` or `.get()`).
+- `i18n.lang$`, `i18n.t$`, `i18n.locales$`, and `i18n.locale$` are `embra` observables (use `.subscribe(fn, { immediate: false })` or `.get()`).
 - Use `I18n.preload(initialLang, fetcher, options?)` for async locales, `switchLang(lang)` to fetch-on-demand and switch, `addLocale(lang, locale)` to add a locale, and `hasKey(key)` to check key existence.
 
 ```ts
