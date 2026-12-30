@@ -9,9 +9,9 @@
   "favicon": "./assets/logo.svg",
   "externalSymbolLinkMappings": {
     "embra": {
-      "*": "https://embrajs.github.io/embra/modules/index.html",
-      "Readable": "https://embrajs.github.io/embra/interfaces/index.Readable.html",
-      "Writable": "https://embrajs.github.io/embra/interfaces/index.Writable.html"
+      "*": "https://embra.js.org/embra/modules/index.html",
+      "Readable": "https://embra.js.org/embra/interfaces/index.Readable.html",
+      "Writable": "https://embra.js.org/embra/interfaces/index.Writable.html"
     }
   },
   "hideGenerator": true,

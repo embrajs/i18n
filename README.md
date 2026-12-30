@@ -6,10 +6,10 @@
 
 Lightweight reactive and static internationalization for JavaScript, React, and Astro.
 
-[![Docs](https://img.shields.io/badge/Docs-read-%23fdf9f5)](https://embrajs.github.io/i18n)
+[![Docs](https://img.shields.io/badge/Docs-read-%23fdf9f5)](https://embra.js.org/i18n)
 [![Build Status](https://github.com/embrajs/i18n/actions/workflows/build.yml/badge.svg)](https://github.com/embrajs/i18n/actions/workflows/build.yml)
 [![npm-version](https://img.shields.io/npm/v/@embra/i18n.svg)](https://www.npmjs.com/package/@embra/i18n)
-[![Coverage Status](https://embrajs.github.io/i18n/coverage-badges/@embra/i18n.svg)](https://embrajs.github.io/i18n/coverage/)
+[![Coverage Status](https://embra.js.org/i18n/coverage-badges/@embra/i18n.svg)](https://embra.js.org/i18n/coverage/)
 
 </div>
 
@@ -21,7 +21,7 @@ Lightweight reactive and static internationalization for JavaScript, React, and 
 - **Rich UI slots across Vanilla, React, and Astro**: Embed real DOM nodes or components inside translated sentences, preserving natural word order without unsafe HTML strings.
 - **Editor and AI-agent ready**: Preview and manage translations inline with VS Code [i18n Ally](https://github.com/lokalise/i18n-ally), with a built-in Agent Skill and `llms.txt` for coding agents.
 
-![export size](https://embrajs.github.io/i18n/assets/export-size.svg)
+![export size](https://embra.js.org/i18n/assets/export-size.svg)
 
 ## Install
 
@@ -43,7 +43,7 @@ npm add @embra/i18n embra
   npx skills add embrajs/i18n
   ```
 
-- Or use the plain-text reference [llms.txt](https://embrajs.github.io/i18n/llms.txt) (also bundled at `node_modules/@embra/i18n/llms.txt`).
+- Or use the plain-text reference [llms.txt](https://embra.js.org/i18n/llms.txt) (also bundled at `node_modules/@embra/i18n/llms.txt`).
 
 ## Usage
 
